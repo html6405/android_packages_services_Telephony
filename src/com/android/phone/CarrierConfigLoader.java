@@ -884,7 +884,12 @@ public class CarrierConfigLoader extends ICarrierConfigLoader.Stub {
         if (trm != null && mNeedNotifyCallback[phoneId]) {
             logl("Notify carrier config changed callback for phone " + phoneId);
             trm.notifyCarrierConfigChanged(phoneId, subId, carrierId, specificCarrierId);
-            mNeedNotifyCallback[phoneId] = false;
+            // A no-SIM fetch can finish after the slot acquires a subscription.
+            // Keep the notification pending for the identified carrier config.
+            if (addSubIdExtra || !SubscriptionManager.isValidSubscriptionId(
+                    SubscriptionManager.getSubscriptionId(phoneId))) {
+                mNeedNotifyCallback[phoneId] = false;
+            }
         } else {
             logl("Skipped notifying carrier config changed callback for phone " + phoneId);
         }
